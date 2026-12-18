@@ -1,0 +1,177 @@
+{
+ "name": "1 · Demandes entrantes",
+ "nodes": [
+  {
+   "name": "Formulaire de contact",
+   "type": "n8n-nodes-base.formTrigger",
+   "typeVersion": 2.3,
+   "position": [
+    0,
+    0
+   ],
+   "parameters": {
+    "formTitle": "Cabinet Dumont · Expertise comptable",
+    "formDescription": "Décrivez votre besoin, nous revenons vers vous sous 24 h.",
+    "formFields": {
+     "values": [
+      {
+       "fieldLabel": "Nom et prénom",
+       "requiredField": true
+      },
+      {
+       "fieldLabel": "E-mail",
+       "fieldType": "email",
+       "requiredField": true
+      },
+      {
+       "fieldLabel": "Entreprise"
+      },
+      {
+       "fieldLabel": "Votre besoin",
+       "fieldType": "textarea",
+       "requiredField": true
+      }
+     ]
+    },
+    "responseMode": "onReceived",
+    "options": {
+     "path": "contact-cabinet-dumont",
+     "buttonLabel": "Envoyer ma demande",
+     "appendAttribution": false,
+     "respondWithOptions": {
+      "values": {
+       "formSubmittedText": "Merci ! Votre demande est bien reçue, un e-mail de confirmation vient de vous être envoyé."
+      }
+     },
+     "customCss": "#submitted-header{font-size:0!important} #submitted-header::after{content:'Demande envoyée';font-size:24px}"
+    }
+   },
+   "id": "218cd9e4-8ddf-4930-a60b-0499b23f1d14",
+   "webhookId": "6244fefa-d7c6-475d-bb26-7af7f8e8e699"
+  },
+  {
+   "name": "Trier la demande",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    240,
+    0
+   ],
+   "parameters": {
+    "jsCode": "\n// Tri simple par mots-clés : gratuit, prévisible, et remplaçable par une IA (OpenAI, Mistral) si le client le souhaite.\nconst regles = [\n  { categorie: \"Création d'entreprise\", mots: [\"créer\", \"création\", \"créat\", \"lancer\", \"statuts\", \"immatricul\", \"sasu\", \"eurl\", \"micro\"] },\n  { categorie: \"Paie et social\",        mots: [\"paie\", \"salari\", \"embauch\", \"fiche de paie\", \"urssaf\", \"bulletin\"] },\n  { categorie: \"Fiscalité\",             mots: [\"impôt\", \"impot\", \"tva\", \"fiscal\", \"contrôle\", \"controle\", \"liasse\"] },\n  { categorie: \"Comptabilité courante\", mots: [\"bilan\", \"comptab\", \"factur\", \"saisie\", \"clôture\", \"cloture\", \"expert\"] },\n];\nconst urgents = [\"urgent\", \"rapidement\", \"au plus vite\", \"asap\", \"cette semaine\", \"contrôle fiscal\", \"controle fiscal\", \"relance\", \"pénalité\"];\n\nreturn $input.all().map(item => {\n  const f = item.json;\n  const message = (f[\"Votre besoin\"] || \"\").trim();\n  const texte = message.toLowerCase();\n  const regle = regles.find(r => r.mots.some(m => texte.includes(m)));\n  const urgent = urgents.some(m => texte.includes(m));\n  return { json: {\n    recue_le: new Date().toISOString(),\n    nom: (f[\"Nom et prénom\"] || \"\").trim(),\n    email: (f[\"E-mail\"] || \"\").trim().toLowerCase(),\n    entreprise: (f[\"Entreprise\"] || \"\").trim() || \"—\",\n    message,\n    categorie: regle ? regle.categorie : \"À qualifier\",\n    priorite: urgent ? \"Haute\" : (regle && regle.categorie === \"Création d'entreprise\" ? \"Haute\" : \"Normale\"),\n    statut: \"nouveau\",\n    relances: 0,\n  }};\n});\n"
+   },
+   "id": "64c6daba-f320-4cf5-a43f-f6a9a7cf4b40"
+  },
+  {
+   "name": "Enregistrer dans le tableau",
+   "type": "n8n-nodes-base.dataTable",
+   "typeVersion": 1.1,
+   "position": [
+    480,
+    0
+   ],
+   "parameters": {
+    "resource": "row",
+    "operation": "insert",
+    "dataTableId": {
+     "__rl": true,
+     "mode": "id",
+     "value": "usz6DkDt1yJZcXik",
+     "cachedResultName": "Demandes"
+    },
+    "columns": {
+     "mappingMode": "autoMapInputData",
+     "value": null
+    },
+    "options": {}
+   },
+   "id": "57f727e5-815b-4b3a-87f2-704df77de627"
+  },
+  {
+   "name": "Prévenir le cabinet",
+   "type": "n8n-nodes-base.emailSend",
+   "typeVersion": 2.1,
+   "position": [
+    720,
+    -100
+   ],
+   "parameters": {
+    "fromEmail": "Cabinet Dumont <bonjour@cabinet-dumont.test>",
+    "toEmail": "contact@cabinet-dumont.test",
+    "subject": "={{ $json.priorite === 'Haute' ? '🔴 Prioritaire' : 'Nouvelle demande' }} · {{ $json.categorie }} · {{ $json.nom }}",
+    "emailFormat": "html",
+    "html": "=<h3>Nouvelle demande de contact</h3><p><b>{{ $json.nom }}</b> ({{ $json.entreprise }}) · {{ $json.email }}</p><p>Catégorie : <b>{{ $json.categorie }}</b> · Priorité : <b>{{ $json.priorite }}</b></p><blockquote>{{ $json.message }}</blockquote><p>{{ $json.priorite === 'Haute' ? 'À rappeler aujourd\\'hui.' : 'À traiter sous 48 h.' }}</p><p><a href=\"http://localhost:5678/webhook/demande-traitee?id={{ $json.id }}\">✅ Marquer comme traitée</a> (sinon le prospect sera relancé automatiquement)</p>",
+    "options": {
+     "appendAttribution": false
+    }
+   },
+   "id": "a0197fa9-3f11-4d40-9746-6791c5d8847d",
+   "webhookId": "590a8a8e-0618-43ff-a0f9-79bae8e4a736"
+  },
+  {
+   "name": "Accuser réception au prospect",
+   "type": "n8n-nodes-base.emailSend",
+   "typeVersion": 2.1,
+   "position": [
+    720,
+    100
+   ],
+   "parameters": {
+    "fromEmail": "Cabinet Dumont <bonjour@cabinet-dumont.test>",
+    "toEmail": "={{ $('Enregistrer dans le tableau').item.json.email }}",
+    "subject": "Votre demande au Cabinet Dumont",
+    "emailFormat": "html",
+    "html": "=<p>Bonjour {{ $('Enregistrer dans le tableau').item.json.nom.split(' ')[0] }},</p><p>Merci pour votre message. Nous l'avons bien reçu ({{ $('Enregistrer dans le tableau').item.json.categorie.toLowerCase() }}) et un collaborateur vous recontacte sous 24 h ouvrées.</p><p>Cabinet Dumont</p>",
+    "options": {
+     "appendAttribution": false
+    }
+   },
+   "id": "344b4682-501a-4ccd-b481-9deb64cad54d",
+   "webhookId": "c625d044-462b-4b8d-b354-52ed8732695e"
+  }
+ ],
+ "connections": {
+  "Formulaire de contact": {
+   "main": [
+    [
+     {
+      "node": "Trier la demande",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Trier la demande": {
+   "main": [
+    [
+     {
+      "node": "Enregistrer dans le tableau",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Enregistrer dans le tableau": {
+   "main": [
+    [
+     {
+      "node": "Prévenir le cabinet",
+      "type": "main",
+      "index": 0
+     },
+     {
+      "node": "Accuser réception au prospect",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  }
+ },
+ "settings": {
+  "timezone": "Europe/Paris",
+  "executionOrder": "v1"
+ }
+}

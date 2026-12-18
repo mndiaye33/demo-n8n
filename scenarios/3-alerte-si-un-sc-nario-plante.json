@@ -1,0 +1,54 @@
+{
+ "name": "3 · Alerte si un scénario plante",
+ "nodes": [
+  {
+   "name": "Quand un scénario plante",
+   "type": "n8n-nodes-base.errorTrigger",
+   "typeVersion": 1,
+   "position": [
+    0,
+    0
+   ],
+   "parameters": {},
+   "id": "5a2926a3-d54a-49a7-b959-b6b63a54ea8e"
+  },
+  {
+   "name": "Prévenir l'administrateur",
+   "type": "n8n-nodes-base.emailSend",
+   "typeVersion": 2.1,
+   "position": [
+    260,
+    0
+   ],
+   "parameters": {
+    "fromEmail": "Cabinet Dumont <bonjour@cabinet-dumont.test>",
+    "toEmail": "alertes@cabinet-dumont.test",
+    "subject": "=⚠️ Échec du scénario « {{ $json.workflow.name }} »",
+    "emailFormat": "html",
+    "html": "=<p>Le scénario <b>{{ $json.workflow.name }}</b> a échoué à l'étape <b>{{ $json.execution.lastNodeExecuted }}</b>.</p><p>Erreur : {{ $json.execution.error.message }}</p><p>Aucune demande n'est perdue : elle reste visible dans l'historique d'exécution n°{{ $json.execution.id }}.</p>",
+    "options": {
+     "appendAttribution": false
+    }
+   },
+   "id": "36223f69-7117-4f54-9784-a016d12915a4",
+   "webhookId": "bda74fec-93eb-42c2-acf0-fed0a86003f5"
+  }
+ ],
+ "connections": {
+  "Quand un scénario plante": {
+   "main": [
+    [
+     {
+      "node": "Prévenir l'administrateur",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  }
+ },
+ "settings": {
+  "timezone": "Europe/Paris",
+  "executionOrder": "v1"
+ }
+}

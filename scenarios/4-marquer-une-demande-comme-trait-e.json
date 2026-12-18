@@ -1,0 +1,124 @@
+{
+ "name": "4 · Marquer une demande comme traitée",
+ "nodes": [
+  {
+   "name": "Clic sur le lien de l'e-mail",
+   "type": "n8n-nodes-base.webhook",
+   "typeVersion": 2,
+   "position": [
+    0,
+    0
+   ],
+   "parameters": {
+    "httpMethod": "GET",
+    "path": "demande-traitee",
+    "responseMode": "responseNode",
+    "options": {}
+   },
+   "id": "b7be830d-ee2f-4af6-b5f9-0b17f0c304a1",
+   "webhookId": "aa2d9d7c-82aa-4301-b920-5b4e0763fb0f"
+  },
+  {
+   "name": "Passer en « traité »",
+   "type": "n8n-nodes-base.dataTable",
+   "typeVersion": 1.1,
+   "position": [
+    240,
+    0
+   ],
+   "parameters": {
+    "resource": "row",
+    "operation": "update",
+    "dataTableId": {
+     "__rl": true,
+     "mode": "id",
+     "value": "usz6DkDt1yJZcXik",
+     "cachedResultName": "Demandes"
+    },
+    "filters": {
+     "conditions": [
+      {
+       "keyName": "id",
+       "condition": "eq",
+       "keyValue": "={{ $json.query.id }}"
+      }
+     ]
+    },
+    "columns": {
+     "mappingMode": "defineBelow",
+     "value": {
+      "statut": "traité"
+     },
+     "schema": [
+      {
+       "id": "statut",
+       "displayName": "statut",
+       "type": "string",
+       "display": true,
+       "canBeUsedToMatch": true,
+       "defaultMatch": false,
+       "required": false
+      }
+     ],
+     "matchingColumns": [],
+     "attemptToConvertTypes": false,
+     "convertFieldsToString": false
+    },
+    "options": {}
+   },
+   "id": "a6228f3d-c654-43da-99a7-0f861312f178"
+  },
+  {
+   "name": "Confirmer",
+   "type": "n8n-nodes-base.respondToWebhook",
+   "typeVersion": 1.1,
+   "position": [
+    480,
+    0
+   ],
+   "parameters": {
+    "respondWith": "text",
+    "responseBody": "<html><body style='font-family:sans-serif;padding:40px'><h2>✅ Demande marquée comme traitée</h2><p>Aucune relance ne partira.</p></body></html>",
+    "options": {
+     "responseHeaders": {
+      "entries": [
+       {
+        "name": "Content-Type",
+        "value": "text/html; charset=utf-8"
+       }
+      ]
+     }
+    }
+   },
+   "id": "8429630c-8b35-40a9-84a2-13f6c6753515"
+  }
+ ],
+ "connections": {
+  "Clic sur le lien de l'e-mail": {
+   "main": [
+    [
+     {
+      "node": "Passer en « traité »",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Passer en « traité »": {
+   "main": [
+    [
+     {
+      "node": "Confirmer",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  }
+ },
+ "settings": {
+  "timezone": "Europe/Paris",
+  "executionOrder": "v1"
+ }
+}
