@@ -8,8 +8,8 @@ relance automatique (une seule fois, jamais si la demande est traitée) et alert
 
 ## Scénarios
 Dans `scenarios/`, à importer dans n8n (Workflows, Import from file) :
-1. `1-demandes-entrantes.json` : formulaire, tri, tableau, e-mails
-2. `2-relances-automatiques.json` : relance après un délai (2 min en démo, 3 jours en réel)
+1. `1-demandes-entrantes.json` : formulaire, tri, tableau, blocage des doublons, e-mails
+2. `2-relances-automatiques.json` : relance après un délai (2 min en démo, 3 jours en réel), avec signalement si un envoi échoue
 3. `3-alerte-si-un-sc-nario-plante.json` : alerte en cas d'erreur
 4. `4-marquer-une-demande-comme-trait-e.json` : lien « marquer comme traitée »
 

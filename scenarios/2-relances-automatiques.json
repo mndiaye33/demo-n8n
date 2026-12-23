@@ -1,199 +1,233 @@
 {
- "name": "2 · Relances automatiques",
- "nodes": [
-  {
-   "name": "Toutes les minutes (démo)",
-   "type": "n8n-nodes-base.scheduleTrigger",
-   "typeVersion": 1.2,
-   "position": [
-    0,
-    0
-   ],
-   "parameters": {
-    "rule": {
-     "interval": [
-      {
-       "field": "minutes",
-       "minutesInterval": 1
-      }
-     ]
-    }
-   },
-   "id": "a09f20f5-370f-462e-b6f3-e7899b1517ec"
-  },
-  {
-   "name": "Demandes non traitées",
-   "type": "n8n-nodes-base.dataTable",
-   "typeVersion": 1.1,
-   "position": [
-    240,
-    0
-   ],
-   "parameters": {
-    "resource": "row",
-    "operation": "get",
-    "dataTableId": {
-     "__rl": true,
-     "mode": "id",
-     "value": "usz6DkDt1yJZcXik",
-     "cachedResultName": "Demandes"
-    },
-    "returnAll": true,
-    "filters": {
-     "conditions": [
-      {
-       "keyName": "statut",
-       "condition": "eq",
-       "keyValue": "nouveau"
-      }
-     ]
-    }
-   },
-   "id": "2292a8aa-c4c3-4d1f-bd6d-ccaf40d92775"
-  },
-  {
-   "name": "Sans réponse depuis le délai",
-   "type": "n8n-nodes-base.code",
-   "typeVersion": 2,
-   "position": [
-    480,
-    0
-   ],
-   "parameters": {
-    "jsCode": "\n// Garde les demandes restées sans suite au-delà du délai (démo : 2 min ; en production : 3 jours).\nconst DELAI_MS = 2 * 60 * 1000;\nreturn $input.all().filter(i => i.json.id && Number(i.json.relances || 0) < 1\n  && Date.now() - new Date(i.json.recue_le).getTime() > DELAI_MS);\n"
-   },
-   "id": "c8f6fffa-d0ba-4d8b-b70f-b0bd2eb65278"
-  },
-  {
-   "name": "Relancer le prospect",
-   "type": "n8n-nodes-base.emailSend",
-   "typeVersion": 2.1,
-   "position": [
-    720,
-    0
-   ],
-   "parameters": {
-    "fromEmail": "Cabinet Dumont <bonjour@cabinet-dumont.test>",
-    "toEmail": "={{ $json.email }}",
-    "subject": "Avez-vous toujours besoin d'un expert-comptable ?",
-    "emailFormat": "html",
-    "html": "=<p>Bonjour {{ $json.nom.split(' ')[0] }},</p><p>Vous nous avez contactés au sujet de : <i>{{ $json.message }}</i></p><p>Souhaitez-vous que nous en parlions ? Répondez simplement à cet e-mail avec vos disponibilités.</p><p>Cabinet Dumont</p>",
-    "options": {
-     "appendAttribution": false
-    }
-   },
-   "id": "a0d26fc1-9df2-4d08-a975-84794f64b616",
-   "webhookId": "9ca02fd5-ba49-4a65-a32e-1fabb60adac7"
-  },
-  {
-   "name": "Noter la relance",
-   "type": "n8n-nodes-base.dataTable",
-   "typeVersion": 1.1,
-   "position": [
-    960,
-    0
-   ],
-   "parameters": {
-    "resource": "row",
-    "operation": "update",
-    "dataTableId": {
-     "__rl": true,
-     "mode": "id",
-     "value": "usz6DkDt1yJZcXik",
-     "cachedResultName": "Demandes"
-    },
-    "filters": {
-     "conditions": [
-      {
-       "keyName": "id",
-       "condition": "eq",
-       "keyValue": "={{ $('Sans réponse depuis le délai').item.json.id }}"
-      }
-     ]
-    },
-    "columns": {
-     "mappingMode": "defineBelow",
-     "value": {
-      "statut": "relancé",
-      "relances": 1
-     },
-     "schema": [
-      {
-       "id": "statut",
-       "displayName": "statut",
-       "type": "string",
-       "display": true,
-       "canBeUsedToMatch": true,
-       "defaultMatch": false,
-       "required": false
+  "name": "2 · Relances automatiques",
+  "nodes": [
+    {
+      "name": "Toutes les minutes (démo)",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 1
+            }
+          ]
+        }
       },
-      {
-       "id": "relances",
-       "displayName": "relances",
-       "type": "number",
-       "display": true,
-       "canBeUsedToMatch": true,
-       "defaultMatch": false,
-       "required": false
-      }
-     ],
-     "matchingColumns": [],
-     "attemptToConvertTypes": false,
-     "convertFieldsToString": false
+      "id": "36901acd-ad96-465d-b065-baf4e8919ec3"
     },
-    "options": {}
-   },
-   "id": "2a6aa23d-53f1-43a1-aa3c-4a7be3e2fde8"
+    {
+      "name": "Demandes non traitées",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "usz6DkDt1yJZcXik",
+          "cachedResultName": "Demandes"
+        },
+        "returnAll": true,
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "statut",
+              "condition": "eq",
+              "keyValue": "nouveau"
+            }
+          ]
+        }
+      },
+      "id": "1cd5ed34-8ebd-4b5f-8eeb-5290b4f0c73a"
+    },
+    {
+      "name": "Sans réponse depuis le délai",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        0
+      ],
+      "parameters": {
+        "jsCode": "\n// Garde les demandes restées sans suite au-delà du délai (démo : 2 min ; en production : 3 jours).\nconst DELAI_MS = 2 * 60 * 1000;\nreturn $input.all().filter(i => i.json.id && Number(i.json.relances || 0) < 1\n  && Date.now() - new Date(i.json.recue_le).getTime() > DELAI_MS);\n"
+      },
+      "id": "4648f350-d3cf-4700-b5db-6c563201aa83"
+    },
+    {
+      "name": "Noter la relance",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        720,
+        0
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "usz6DkDt1yJZcXik",
+          "cachedResultName": "Demandes"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "id",
+              "condition": "eq",
+              "keyValue": "={{ $('Sans réponse depuis le délai').item.json.id }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "statut": "relancé",
+            "relances": 1
+          },
+          "schema": [
+            {
+              "id": "statut",
+              "displayName": "statut",
+              "type": "string",
+              "display": true,
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "required": false
+            },
+            {
+              "id": "relances",
+              "displayName": "relances",
+              "type": "number",
+              "display": true,
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "required": false
+            }
+          ],
+          "matchingColumns": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "6d5b4ae1-a806-4fec-9844-6afd63c462b3"
+    },
+    {
+      "name": "Relancer le prospect",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        960,
+        0
+      ],
+      "parameters": {
+        "fromEmail": "Cabinet Dumont <bonjour@cabinet-dumont.test>",
+        "toEmail": "={{ $json.email }}",
+        "subject": "Avez-vous toujours besoin d'un expert-comptable ?",
+        "emailFormat": "html",
+        "html": "=<p>Bonjour {{ $json.nom.split(' ')[0] }},</p><p>Vous nous avez contactés au sujet de : <i>{{ $json.message }}</i></p><p>Souhaitez-vous que nous en parlions ? Répondez simplement à cet e-mail avec vos disponibilités.</p><p>Cabinet Dumont</p>",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "3d1aeaa0-38ec-45fe-bfe2-c1edc8a559d2",
+      "webhookId": "257ad672-b782-4235-8779-e1ad631001d4",
+      "onError": "continueErrorOutput"
+    },
+    {
+      "name": "Signaler la relance ratée",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        1200,
+        120
+      ],
+      "parameters": {
+        "fromEmail": "Cabinet Dumont <bonjour@cabinet-dumont.test>",
+        "toEmail": "alertes@cabinet-dumont.test",
+        "subject": "=⚠️ Relance non envoyée à {{ $('Noter la relance').item.json.nom }}",
+        "emailFormat": "html",
+        "html": "=<p>La relance de <b>{{ $('Noter la relance').item.json.nom }}</b> ({{ $('Noter la relance').item.json.email }}) n'est pas partie.</p><p>Vérifiez l'adresse, puis contactez cette personne à la main. Les autres relances ne sont pas bloquées.</p>",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "f6d4438e-fe83-4168-890b-425a3e1f1146",
+      "webhookId": "4e0d8055-c6ba-473d-bc75-5a9bb354574d"
+    }
+  ],
+  "connections": {
+    "Toutes les minutes (démo)": {
+      "main": [
+        [
+          {
+            "node": "Demandes non traitées",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Demandes non traitées": {
+      "main": [
+        [
+          {
+            "node": "Sans réponse depuis le délai",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sans réponse depuis le délai": {
+      "main": [
+        [
+          {
+            "node": "Noter la relance",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Noter la relance": {
+      "main": [
+        [
+          {
+            "node": "Relancer le prospect",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Relancer le prospect": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Signaler la relance ratée",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "timezone": "Europe/Paris",
+    "executionOrder": "v1"
   }
- ],
- "connections": {
-  "Toutes les minutes (démo)": {
-   "main": [
-    [
-     {
-      "node": "Demandes non traitées",
-      "type": "main",
-      "index": 0
-     }
-    ]
-   ]
-  },
-  "Demandes non traitées": {
-   "main": [
-    [
-     {
-      "node": "Sans réponse depuis le délai",
-      "type": "main",
-      "index": 0
-     }
-    ]
-   ]
-  },
-  "Sans réponse depuis le délai": {
-   "main": [
-    [
-     {
-      "node": "Relancer le prospect",
-      "type": "main",
-      "index": 0
-     }
-    ]
-   ]
-  },
-  "Relancer le prospect": {
-   "main": [
-    [
-     {
-      "node": "Noter la relance",
-      "type": "main",
-      "index": 0
-     }
-    ]
-   ]
-  }
- },
- "settings": {
-  "timezone": "Europe/Paris",
-  "executionOrder": "v1"
- }
 }

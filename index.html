@@ -72,7 +72,7 @@ ul.checks li b{display:block}
    <figcaption>L'e-mail reçu par le cabinet. Le lien « Marquer comme traitée » arrête la relance.</figcaption>
   </figure>
   <figure>
-   <img src="2-relances.jpg" alt="Scénario n8n de relance : déclencheur planifié, demandes non traitées, filtre sur le délai, e-mail de relance, mise à jour du tableau">
+   <img src="2-relances.jpg" alt="Scénario n8n de relance : déclencheur planifié, demandes non traitées, filtre sur le délai, mise à jour du tableau, e-mail de relance, signalement en cas d'échec">
    <figcaption>Le scénario de relance : il ne relance qu'une fois, et jamais une demande déjà traitée.</figcaption>
   </figure>
  </div>
@@ -112,6 +112,7 @@ ul.checks li b{display:block}
  ];
  document.getElementById('steps').innerHTML=steps.map(([t,d])=>`<div class="step"><b>${t}</b><span>${d}</span></div>`).join('');
  const checks=[
+  ["Pas de demande en double","Le même message envoyé deux fois est noté « doublon », et aucun e-mail ne repart."],
   ["Pas de double relance","Le statut de chaque demande est mis à jour à chaque étape."],
   ["Un clic pour arrêter","Le lien dans l'e-mail du cabinet passe la demande en « traitée »."],
   ["Les pannes se voient","Un scénario dédié envoie une alerte avec l'étape et l'erreur."],
