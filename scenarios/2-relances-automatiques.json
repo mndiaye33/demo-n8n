@@ -19,7 +19,7 @@
           ]
         }
       },
-      "id": "36901acd-ad96-465d-b065-baf4e8919ec3"
+      "id": "297bfdfd-e717-413c-8d9c-91c4c24d2036"
     },
     {
       "name": "Demandes non traitées",
@@ -49,7 +49,7 @@
           ]
         }
       },
-      "id": "1cd5ed34-8ebd-4b5f-8eeb-5290b4f0c73a"
+      "id": "53ddcffb-ded7-43bb-8ecc-5165a6ea9b61"
     },
     {
       "name": "Sans réponse depuis le délai",
@@ -62,7 +62,7 @@
       "parameters": {
         "jsCode": "\n// Garde les demandes restées sans suite au-delà du délai (démo : 2 min ; en production : 3 jours).\nconst DELAI_MS = 2 * 60 * 1000;\nreturn $input.all().filter(i => i.json.id && Number(i.json.relances || 0) < 1\n  && Date.now() - new Date(i.json.recue_le).getTime() > DELAI_MS);\n"
       },
-      "id": "4648f350-d3cf-4700-b5db-6c563201aa83"
+      "id": "cac3fb96-e9d0-4cbe-a0be-c29fda3399b4"
     },
     {
       "name": "Noter la relance",
@@ -122,12 +122,13 @@
         },
         "options": {}
       },
-      "id": "6d5b4ae1-a806-4fec-9844-6afd63c462b3"
+      "id": "885bf8ba-e454-457d-b2f6-ddf0bc19d058"
     },
     {
       "name": "Relancer le prospect",
       "type": "n8n-nodes-base.emailSend",
       "typeVersion": 2.1,
+      "onError": "continueErrorOutput",
       "position": [
         960,
         0
@@ -137,14 +138,13 @@
         "toEmail": "={{ $json.email }}",
         "subject": "Avez-vous toujours besoin d'un expert-comptable ?",
         "emailFormat": "html",
-        "html": "=<p>Bonjour {{ $json.nom.split(' ')[0] }},</p><p>Vous nous avez contactés au sujet de : <i>{{ $json.message }}</i></p><p>Souhaitez-vous que nous en parlions ? Répondez simplement à cet e-mail avec vos disponibilités.</p><p>Cabinet Dumont</p>",
+        "html": "=<p>Bonjour {{ $json.nom }},</p><p>Vous nous avez contactés au sujet de : <i>{{ $json.message }}</i></p><p>Souhaitez-vous que nous en parlions ? Répondez simplement à cet e-mail avec vos disponibilités.</p><p>Cabinet Dumont</p>",
         "options": {
           "appendAttribution": false
         }
       },
-      "id": "3d1aeaa0-38ec-45fe-bfe2-c1edc8a559d2",
-      "webhookId": "257ad672-b782-4235-8779-e1ad631001d4",
-      "onError": "continueErrorOutput"
+      "id": "7f2df54b-229f-4330-88f1-cbe46308621e",
+      "webhookId": "678773a7-a3b1-4c53-92a0-c4956ee48bfe"
     },
     {
       "name": "Signaler la relance ratée",
@@ -164,8 +164,8 @@
           "appendAttribution": false
         }
       },
-      "id": "f6d4438e-fe83-4168-890b-425a3e1f1146",
-      "webhookId": "4e0d8055-c6ba-473d-bc75-5a9bb354574d"
+      "id": "5f866812-ccb9-4527-9718-6d75cc4041e6",
+      "webhookId": "0dccda8f-850a-4cfe-bdcb-a87c59be01e8"
     }
   ],
   "connections": {

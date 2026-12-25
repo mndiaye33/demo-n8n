@@ -17,5 +17,14 @@ Dans `scenarios/`, à importer dans n8n (Workflows, Import from file) :
 recue_le, nom, email, entreprise, message, categorie, priorite, statut, relances) et les adresses.
 Les contacts et l'entreprise de la démo sont fictifs.
 
+**Relier l'alerte de panne :** n8n perd ce lien à l'import. Dans les réglages (Settings) des scénarios 1, 2 et 4,
+choisir le scénario 3 comme « Error workflow », enregistrer, puis publier. Sans cela, une panne n'envoie pas l'alerte générale.
+
+## À prévoir avant un vrai client
+- Remettre le délai de relance à 3 jours, et vérifier une fois par heure au lieu de chaque minute.
+- Remplacer l'adresse `localhost` du lien « Marquer comme traitée », et protéger ce lien.
+- Ajouter une protection contre les robots et une mention sur les données personnelles au formulaire.
+- La relance dépend du clic sur « Marquer comme traitée », pas d'une réponse envoyée par e-mail.
+
 ## Contact
 Mouhamad Ndiaye · mouhamadoultaha@gmail.com

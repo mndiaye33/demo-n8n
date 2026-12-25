@@ -90,11 +90,11 @@ ul.checks li b{display:block}
   <div>
    <h2>Testé avant d'être montré</h2>
    <p>Trois fausses demandes envoyées : création de société, paie, contrôle fiscal. Chacune a été classée dans la bonne catégorie, avec la bonne priorité. Le cabinet et le prospect ont bien reçu leur e-mail.</p>
-   <p>Une demande marquée « traitée » n'a pas été relancée. Les deux autres l'ont été une seule fois. Une panne provoquée exprès a bien déclenché l'alerte.</p>
+   <p>Une demande marquée « traitée » n'a pas été relancée. Les deux autres l'ont été une seule fois. Une panne provoquée exprès a bien déclenché l'alerte. Quand l'e-mail au cabinet échoue, le prospect reçoit quand même sa confirmation.</p>
   </div>
   <div>
    <h2>Ce que je livre</h2>
-   <p>Les scénarios n8n à importer, avec des étapes nommées en clair, et la liste des réglages à adapter (adresses, délai de relance, règles de tri). Le même fonctionnement peut se construire dans Make, et je complète en code (Python, API) quand un outil ne suffit pas.</p>
+   <p>Les scénarios n8n à importer, avec des étapes nommées en clair, et la liste des réglages à adapter (adresses, délai de relance, règles de tri). Si n8n ne suffit pas, un petit script peut compléter le scénario. Il est testé et expliqué avant la livraison.</p>
    <p><b>Mouhamad Ndiaye</b><br><a href="mailto:mouhamadoultaha@gmail.com">mouhamadoultaha@gmail.com</a></p><p class="note"><a href="https://github.com/mndiaye33/demo-n8n/tree/main/scenarios">Télécharger les scénarios n8n</a> (à importer dans n8n)</p>
   </div>
  </div>
@@ -108,7 +108,7 @@ ul.checks li b{display:block}
   ["Le tableau","La demande arrive dans un tableau de suivi qui sert de mini-CRM, avec son statut."],
   ["Les e-mails","Le cabinet reçoit un résumé (« À rappeler aujourd'hui » si c'est prioritaire), le prospect un accusé de réception."],
   ["La relance","Sans traitement au bout de 3 jours, le prospect est relancé automatiquement, une seule fois."],
-  ["L'alerte","Si une étape échoue, l'administrateur reçoit un e-mail qui dit où et pourquoi."]
+  ["L'alerte","Si une étape échoue, l'administrateur reçoit un e-mail qui dit laquelle."]
  ];
  document.getElementById('steps').innerHTML=steps.map(([t,d])=>`<div class="step"><b>${t}</b><span>${d}</span></div>`).join('');
  const checks=[

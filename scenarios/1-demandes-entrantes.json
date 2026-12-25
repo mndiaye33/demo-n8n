@@ -2,7 +2,9 @@
   "name": "1 · Demandes entrantes",
   "nodes": [
     {
+      "id": "a0f56dfb-4bb9-4396-9022-8475e81ac92f",
       "name": "Formulaire de contact",
+      "webhookId": "a5c88393-4bca-4c6f-8880-d5e9e1b94560",
       "type": "n8n-nodes-base.formTrigger",
       "typeVersion": 2.3,
       "position": [
@@ -11,7 +13,7 @@
       ],
       "parameters": {
         "formTitle": "Cabinet Dumont · Expertise comptable",
-        "formDescription": "Décrivez votre besoin, nous revenons vers vous sous 24 h.",
+        "formDescription": "Décrivez votre besoin, nous revenons vers vous sous 24 h ouvrées.",
         "formFields": {
           "values": [
             {
@@ -41,15 +43,14 @@
           "customCss": "#submitted-header{font-size:0!important} #submitted-header::after{content:'Demande envoyée';font-size:24px}",
           "respondWithOptions": {
             "values": {
-              "formSubmittedText": "Merci ! Votre demande est bien reçue, un e-mail de confirmation vient de vous être envoyé."
+              "formSubmittedText": "Merci ! Votre demande est bien reçue, un e-mail de confirmation va vous être envoyé."
             }
           }
         }
-      },
-      "id": "c1403eb0-f320-4d34-9407-82e2a1aff9e0",
-      "webhookId": "234b8e43-f6a6-451d-848b-87fcd552bb09"
+      }
     },
     {
+      "id": "5ef1ed27-e3d0-4b72-87fd-d771a8f6c4e1",
       "name": "Trier la demande",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -58,11 +59,11 @@
         0
       ],
       "parameters": {
-        "jsCode": "\n// Tri simple par mots-clés : gratuit, prévisible, et remplaçable par une IA (OpenAI, Mistral) si le client le souhaite.\nconst regles = [\n  { categorie: \"Création d'entreprise\", mots: [\"créer\", \"création\", \"créat\", \"lancer\", \"statuts\", \"immatricul\", \"sasu\", \"eurl\", \"micro\"] },\n  { categorie: \"Paie et social\",        mots: [\"paie\", \"salari\", \"embauch\", \"fiche de paie\", \"urssaf\", \"bulletin\"] },\n  { categorie: \"Fiscalité\",             mots: [\"impôt\", \"impot\", \"tva\", \"fiscal\", \"contrôle\", \"controle\", \"liasse\"] },\n  { categorie: \"Comptabilité courante\", mots: [\"bilan\", \"comptab\", \"factur\", \"saisie\", \"clôture\", \"cloture\", \"expert\"] },\n];\nconst urgents = [\"urgent\", \"rapidement\", \"au plus vite\", \"asap\", \"cette semaine\", \"contrôle fiscal\", \"controle fiscal\", \"relance\", \"pénalité\"];\n\nreturn $input.all().map(item => {\n  const f = item.json;\n  const message = (f[\"Votre besoin\"] || \"\").trim();\n  const texte = message.toLowerCase();\n  const regle = regles.find(r => r.mots.some(m => texte.includes(m)));\n  const urgent = urgents.some(m => texte.includes(m));\n  return { json: {\n    recue_le: new Date().toISOString(),\n    nom: (f[\"Nom et prénom\"] || \"\").trim(),\n    email: (f[\"E-mail\"] || \"\").trim().toLowerCase(),\n    entreprise: (f[\"Entreprise\"] || \"\").trim() || \"—\",\n    message,\n    categorie: regle ? regle.categorie : \"À qualifier\",\n    priorite: urgent ? \"Haute\" : (regle && regle.categorie === \"Création d'entreprise\" ? \"Haute\" : \"Normale\"),\n    statut: \"nouveau\",\n    relances: 0,\n  }};\n});\n"
-      },
-      "id": "255ceb85-4c6a-4314-a7af-4e65587148af"
+        "jsCode": "\n// Tri simple par mots-clés : gratuit, prévisible, et remplaçable par une IA (OpenAI, Mistral) si le client le souhaite.\n// Un mot suivi de * accepte toutes ses fins : \"factur*\" reconnaît facture, factures, facturation.\n// Sans *, le mot doit être exact : \"paie\" ne reconnaît pas \"paiement\". Écrire les mots sans accents.\n// La première règle qui correspond gagne. Si aucune ne correspond : \"À qualifier\".\nconst regles = [\n  { categorie: \"Création d'entreprise\", mots: [\"immatricul*\", \"statuts\", \"sasu\", \"eurl\", \"micro-entrepr*\", \"micro entrepr*\", \"auto-entrepr*\", \"auto entrepr*\", \"autoentrepr*\"] },\n  { categorie: \"Paie et social\",        mots: [\"paie\", \"paies\", \"salari*\", \"embauch*\", \"urssaf\", \"bulletin*\"] },\n  { categorie: \"Fiscalité\",             mots: [\"impot*\", \"tva\", \"fiscal*\", \"fiscaux\", \"liasse*\"] },\n  { categorie: \"Comptabilité courante\", mots: [\"bilan*\", \"comptab*\", \"factur*\", \"saisie\", \"cloture*\", \"expert-comptable\"] },\n];\nconst urgents = [\"urgent*\", \"urgence\", \"rapidement\", \"au plus vite\", \"asap\", \"cette semaine\", \"controle fiscal\", \"mise en demeure\", \"penalite*\"];\n\n// \"créer ma société\", \"lancer une activité\" : un verbe, puis l'entreprise dans les 3 mots qui suivent.\nconst creation = /\\b(creer|je cree|creation|lancer|je lance|monter|je monte|ouvrir)( [a-z0-9]+){0,3} (societe|entreprise|activite|boite|sas|sarl|sci)\\b/;\n// \"pas urgent\", \"rien d'urgent\" : on retire ces mots avant de chercher l'urgence.\nconst pasUrgent = /\\b(pas|non|rien|peu|aucune)( [a-z]+){0,2} (urgente?s?|urgence)\\b/g;\n\nconst simplifier = t => t.toLowerCase().normalize(\"NFD\").replace(/[\\u0300-\\u036f]/g, \"\").replace(/[^a-z0-9]+/g, \" \").trim();\nconst contient = (texte, mot) => {\n  const m = simplifier(mot);\n  return (\" \" + texte + \" \").includes(\" \" + m + (mot.endsWith(\"*\") ? \"\" : \" \"));\n};\n\nreturn $input.all().map(item => {\n  const f = item.json;\n  const message = (f[\"Votre besoin\"] || \"\").trim();\n  const texte = simplifier(message);\n  const regle = creation.test(texte) ? regles[0] : regles.find(r => r.mots.some(m => contient(texte, m)));\n  const texteUrgence = texte.replace(pasUrgent, \" \").replace(/ +/g, \" \");\n  const urgent = urgents.some(m => contient(texteUrgence, m));\n  return { json: {\n    recue_le: new Date().toISOString(),\n    nom: (f[\"Nom et prénom\"] || \"\").trim(),\n    email: (f[\"E-mail\"] || \"\").trim().toLowerCase(),\n    entreprise: (f[\"Entreprise\"] || \"\").trim() || \"—\",\n    message,\n    categorie: regle ? regle.categorie : \"À qualifier\",\n    priorite: urgent ? \"Haute\" : (regle && regle.categorie === \"Création d'entreprise\" ? \"Haute\" : \"Normale\"),\n    statut: \"nouveau\",\n    relances: 0,\n  }};\n});\n"
+      }
     },
     {
+      "id": "5e1a09e0-2174-4313-aa1c-7f9171507661",
       "name": "Enregistrer dans le tableau",
       "type": "n8n-nodes-base.dataTable",
       "typeVersion": 1.1,
@@ -84,10 +85,10 @@
           "value": null
         },
         "options": {}
-      },
-      "id": "00965a79-de76-42ed-bdfb-c16f8b5e0a56"
+      }
     },
     {
+      "id": "b56edb9e-257a-41fb-abcd-daa4ee979b0f",
       "name": "Chercher le premier envoi identique",
       "type": "n8n-nodes-base.dataTable",
       "typeVersion": 1.1,
@@ -134,10 +135,10 @@
         "orderBy": true,
         "orderByColumn": "id",
         "orderByDirection": "ASC"
-      },
-      "id": "affc1826-46ed-425a-8cfd-dfe64f59c229"
+      }
     },
     {
+      "id": "0afaa28e-96f7-42c6-971e-8543c33dc595",
       "name": "Est-ce le premier envoi ?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -168,10 +169,10 @@
         },
         "looseTypeValidation": true,
         "options": {}
-      },
-      "id": "61787bc4-39e6-44c0-8e33-55b356340227"
+      }
     },
     {
+      "id": "978baebb-ce98-42a1-a836-14cc4e947f22",
       "name": "Noter le doublon (aucun e-mail)",
       "type": "n8n-nodes-base.dataTable",
       "typeVersion": 1.1,
@@ -218,13 +219,15 @@
           "convertFieldsToString": false
         },
         "options": {}
-      },
-      "id": "7af8b3bd-bd13-4ea8-9305-50bb7974c72f"
+      }
     },
     {
+      "id": "8efc5268-d5b7-4ec1-a901-95c4e09f5b2b",
       "name": "Prévenir le cabinet",
+      "webhookId": "0216ec81-f863-47e6-83a1-3e3521eb9ead",
       "type": "n8n-nodes-base.emailSend",
       "typeVersion": 2.1,
+      "onError": "continueErrorOutput",
       "position": [
         1200,
         -180
@@ -234,16 +237,16 @@
         "toEmail": "contact@cabinet-dumont.test",
         "subject": "={{ $json.priorite === 'Haute' ? '🔴 Prioritaire' : 'Nouvelle demande' }} · {{ $json.categorie }} · {{ $json.nom }}",
         "emailFormat": "html",
-        "html": "=<h3>Nouvelle demande de contact</h3><p><b>{{ $json.nom }}</b> ({{ $json.entreprise }}) · {{ $json.email }}</p><p>Catégorie : <b>{{ $json.categorie }}</b> · Priorité : <b>{{ $json.priorite }}</b></p><blockquote>{{ $json.message }}</blockquote><p>{{ $json.priorite === 'Haute' ? 'À rappeler aujourd\\'hui.' : 'À traiter sous 48 h.' }}</p><p><a href=\"http://localhost:5678/webhook/demande-traitee?id={{ $json.id }}\">✅ Marquer comme traitée</a> (sinon le prospect sera relancé automatiquement)</p>",
+        "html": "=<h3>Nouvelle demande de contact</h3><p><b>{{ $json.nom }}</b> ({{ $json.entreprise }}) · {{ $json.email }}</p><p>Catégorie : <b>{{ $json.categorie }}</b> · Priorité : <b>{{ $json.priorite }}</b></p><blockquote>{{ $json.message }}</blockquote><p>{{ $json.priorite === 'Haute' ? 'À rappeler aujourd\\'hui.' : 'À traiter sous 24 h ouvrées.' }}</p><p><a href=\"http://localhost:5678/webhook/demande-traitee?id={{ $json.id }}\">✅ Marquer comme traitée</a> (sinon le prospect sera relancé automatiquement)</p>",
         "options": {
           "appendAttribution": false
         }
-      },
-      "id": "8a927540-e95c-4732-8d7f-dcd5edb48c3e",
-      "webhookId": "82b8f1d0-5fd5-448b-b59e-face68ab2956"
+      }
     },
     {
+      "id": "8396fb1c-8f8f-4da6-8a14-ae04cbacc0d8",
       "name": "Accuser réception au prospect",
+      "webhookId": "4717aaba-e2f7-4280-927b-b09c7da19d54",
       "type": "n8n-nodes-base.emailSend",
       "typeVersion": 2.1,
       "position": [
@@ -255,13 +258,32 @@
         "toEmail": "={{ $json.email }}",
         "subject": "Votre demande au Cabinet Dumont",
         "emailFormat": "html",
-        "html": "=<p>Bonjour {{ $json.nom.split(' ')[0] }},</p><p>Merci pour votre message. Nous l'avons bien reçu ({{ $json.categorie.toLowerCase() }}) et un collaborateur vous recontacte sous 24 h ouvrées.</p><p>Cabinet Dumont</p>",
+        "html": "=<p>Bonjour {{ $json.nom }},</p><p>Merci pour votre message. Nous l'avons bien reçu{{ $json.categorie === 'À qualifier' ? '' : ' (' + $json.categorie.toLowerCase() + ')' }} et un collaborateur vous recontacte sous 24 h ouvrées.</p><p>Cabinet Dumont</p>",
         "options": {
           "appendAttribution": false
         }
-      },
-      "id": "5ddaf5e7-f9dd-436e-ad3d-a6289bfec9c7",
-      "webhookId": "d0ff2668-d892-45c6-a022-ad65f4b7b931"
+      }
+    },
+    {
+      "id": "3c228e27-0834-4a7d-a795-6f99e173e47a",
+      "name": "Signaler l'e-mail raté",
+      "webhookId": "b6f8300a-96bc-432f-ab68-ca14c8383a1b",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        1460,
+        -180
+      ],
+      "parameters": {
+        "fromEmail": "Cabinet Dumont <bonjour@cabinet-dumont.test>",
+        "toEmail": "alertes@cabinet-dumont.test",
+        "subject": "=⚠️ Demande n°{{ $('Est-ce le premier envoi ?').item.json.id }} : le cabinet n'a pas été prévenu",
+        "emailFormat": "html",
+        "html": "=<p>L'e-mail au cabinet n'est pas parti pour la demande de <b>{{ $('Est-ce le premier envoi ?').item.json.nom }}</b> ({{ $('Est-ce le premier envoi ?').item.json.email }}).</p><p>La demande est bien dans le tableau, ligne n°{{ $('Est-ce le premier envoi ?').item.json.id }}. Prévenez le cabinet à la main.</p>",
+        "options": {
+          "appendAttribution": false
+        }
+      }
     }
   ],
   "connections": {
@@ -326,6 +348,18 @@
         [
           {
             "node": "Noter le doublon (aucun e-mail)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prévenir le cabinet": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Signaler l'e-mail raté",
             "type": "main",
             "index": 0
           }
