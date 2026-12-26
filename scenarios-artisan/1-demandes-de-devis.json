@@ -1,0 +1,378 @@
+{
+  "name": "Plombier · 1 Demandes de devis",
+  "nodes": [
+    {
+      "name": "Formulaire de contact",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.3,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "formTitle": "Plomberie Dumont · Demande de devis",
+        "formDescription": "Décrivez votre problème, nous vous rappelons sous 24 h ouvrées.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Nom et prénom",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "E-mail",
+              "fieldType": "email",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Téléphone",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Commune"
+            },
+            {
+              "fieldLabel": "Votre problème",
+              "fieldType": "textarea",
+              "requiredField": true
+            }
+          ]
+        },
+        "responseMode": "onReceived",
+        "options": {
+          "path": "devis-plomberie",
+          "buttonLabel": "Demander un devis",
+          "appendAttribution": false,
+          "customCss": "#submitted-header{font-size:0!important} #submitted-header::after{content:'Demande envoyée';font-size:24px}",
+          "respondWithOptions": {
+            "values": {
+              "formSubmittedText": "Merci ! Votre demande est bien reçue, un e-mail de confirmation va vous être envoyé."
+            }
+          }
+        }
+      },
+      "id": "de7de3bd-7c07-44fe-9854-451958fda07a",
+      "webhookId": "1cf6eeca-78f1-4ccd-9513-812aac21b19d"
+    },
+    {
+      "name": "Trier la demande",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "jsCode": "\n// Tri simple par mots-clés : gratuit, prévisible, et remplaçable par une IA (OpenAI, Mistral) si le client le souhaite.\n// Un mot suivi de * accepte toutes ses fins : \"factur*\" reconnaît facture, factures, facturation.\n// Sans *, le mot doit être exact : \"paie\" ne reconnaît pas \"paiement\". Écrire les mots sans accents.\n// La première règle qui correspond gagne. Si aucune ne correspond : \"À qualifier\".\nconst regles = [\n  { categorie: \"Fuite ou dégât des eaux\",  mots: [\"fuite*\", \"fuit\", \"degat des eaux\", \"degats des eaux\", \"inond*\", \"goutte a goutte\"] },\n  { categorie: \"Canalisation bouchée\",     mots: [\"bouche*\", \"debouch*\", \"engorg*\", \"refoul*\", \"debord*\", \"egout*\", \"ne s ecoule\", \"se vide\"] },\n  { categorie: \"Chauffe-eau et chauffage\", mots: [\"chauffe eau\", \"ballon*\", \"cumulus\", \"chaudiere*\", \"chauffage*\", \"radiateur*\", \"eau chaude\"] },\n  { categorie: \"Sanitaires, salle de bain\", mots: [\"chasse d eau\", \"salle de bain*\", \"douche*\", \"baignoire*\", \"renov*\", \"toilettes\", \"wc\", \"lavabo*\", \"evier*\", \"robinet*\"] },\n  { categorie: \"Entretien\",                mots: [\"entretien*\", \"annuel*\", \"detartr*\"] },\n];\nconst urgents = [\"urgent*\", \"urgence\", \"rapidement\", \"au plus vite\", \"asap\", \"aujourd hui\", \"inond*\", \"debord*\", \"degat des eaux\", \"degats des eaux\", \"plus d eau\"];\n\n// \"pas urgent\", \"rien d'urgent\" : on retire ces mots avant de chercher l'urgence.\nconst pasUrgent = /\\b(pas|non|rien|peu|aucune)( [a-z]+){0,2} (urgente?s?|urgence)\\b/g;\n\nconst simplifier = t => t.toLowerCase().normalize(\"NFD\").replace(/[\\u0300-\\u036f]/g, \"\").replace(/[^a-z0-9]+/g, \" \").trim();\nconst contient = (texte, mot) => {\n  const m = simplifier(mot);\n  return (\" \" + texte + \" \").includes(\" \" + m + (mot.endsWith(\"*\") ? \"\" : \" \"));\n};\n\nreturn $input.all().map(item => {\n  const f = item.json;\n  const message = (f[\"Votre problème\"] || \"\").trim();\n  const texte = simplifier(message);\n  const regle = regles.find(r => r.mots.some(m => contient(texte, m)));\n  const texteUrgence = texte.replace(pasUrgent, \" \").replace(/ +/g, \" \");\n  const urgent = urgents.some(m => contient(texteUrgence, m));\n  return { json: {\n    recue_le: new Date().toISOString(),\n    nom: (f[\"Nom et prénom\"] || \"\").trim(),\n    email: (f[\"E-mail\"] || \"\").trim().toLowerCase(),\n    telephone: (f[\"Téléphone\"] || \"\").trim(),\n    commune: (f[\"Commune\"] || \"\").trim() || \"—\",\n    message,\n    categorie: regle ? regle.categorie : \"À qualifier\",\n    priorite: urgent ? \"Haute\" : \"Normale\",\n    statut: \"nouveau\",\n    relances: 0,\n  }};\n});\n"
+      },
+      "id": "c32076ea-c31e-431d-b3ba-ecbc14520837"
+    },
+    {
+      "name": "Enregistrer dans le tableau",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        480,
+        0
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "insert",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "fQPaIX2VmDAvHLqT",
+          "cachedResultName": "Devis"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": null
+        },
+        "options": {}
+      },
+      "id": "80236876-d069-4eca-b011-9a0e82007cb0"
+    },
+    {
+      "name": "Chercher le premier envoi identique",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        720,
+        0
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "fQPaIX2VmDAvHLqT",
+          "cachedResultName": "Devis"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "email",
+              "condition": "eq",
+              "keyValue": "={{ $json.email }}"
+            },
+            {
+              "keyName": "message",
+              "condition": "eq",
+              "keyValue": "={{ $json.message }}"
+            },
+            {
+              "keyName": "statut",
+              "condition": "neq",
+              "keyValue": "traité"
+            },
+            {
+              "keyName": "statut",
+              "condition": "neq",
+              "keyValue": "doublon"
+            }
+          ]
+        },
+        "returnAll": false,
+        "limit": 1,
+        "orderBy": true,
+        "orderByColumn": "id",
+        "orderByDirection": "ASC"
+      },
+      "id": "a7c98044-2f21-48e2-b93e-60c3695d212a"
+    },
+    {
+      "name": "Est-ce le premier envoi ?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        960,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "premier-envoi",
+              "leftValue": "={{ $json.id }}",
+              "rightValue": "={{ $('Enregistrer dans le tableau').first().json.id }}",
+              "operator": {
+                "type": "number",
+                "operation": "equals"
+              }
+            }
+          ]
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "316af62f-bb21-447d-abef-504ba17542cf"
+    },
+    {
+      "name": "Noter le doublon (aucun e-mail)",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1200,
+        220
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "fQPaIX2VmDAvHLqT",
+          "cachedResultName": "Devis"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "id",
+              "condition": "eq",
+              "keyValue": "={{ $('Enregistrer dans le tableau').first().json.id }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "statut": "doublon"
+          },
+          "schema": [
+            {
+              "id": "statut",
+              "displayName": "statut",
+              "type": "string",
+              "display": true,
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "required": false
+            }
+          ],
+          "matchingColumns": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "9c165a49-a848-4062-a3f4-92cc86e7f78d"
+    },
+    {
+      "name": "Prévenir le plombier",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "onError": "continueErrorOutput",
+      "position": [
+        1200,
+        -180
+      ],
+      "parameters": {
+        "fromEmail": "Plomberie Dumont <bonjour@plomberie-dumont.test>",
+        "toEmail": "contact@plomberie-dumont.test",
+        "subject": "={{ $json.priorite === 'Haute' ? '🔴 Urgent' : 'Demande de devis' }} · {{ $json.categorie }} · {{ $json.nom }}",
+        "emailFormat": "html",
+        "html": "=<h3>Nouvelle demande de devis</h3><p><b>{{ $json.nom }}</b> ({{ $json.commune }}) · <b>{{ $json.telephone }}</b> · {{ $json.email }}</p><p>Catégorie : <b>{{ $json.categorie }}</b> · Priorité : <b>{{ $json.priorite }}</b></p><blockquote>{{ $json.message }}</blockquote><p>{{ $json.priorite === 'Haute' ? 'À rappeler tout de suite.' : 'À rappeler sous 24 h ouvrées.' }}</p><p><a href=\"http://localhost:5678/webhook/devis-traite?id={{ $json.id }}\">✅ Marquer comme traitée</a> (sinon le client sera relancé automatiquement)</p>",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "6b8a7cb3-258c-49f6-a548-08b654accd97",
+      "webhookId": "06958d84-ab9a-4e81-8be4-2959f6f42501"
+    },
+    {
+      "name": "Accuser réception au client",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        1200,
+        20
+      ],
+      "parameters": {
+        "fromEmail": "Plomberie Dumont <bonjour@plomberie-dumont.test>",
+        "toEmail": "={{ $json.email }}",
+        "subject": "Votre demande de devis à Plomberie Dumont",
+        "emailFormat": "html",
+        "html": "=<p>Bonjour {{ $json.nom }},</p><p>Merci pour votre message. Nous l'avons bien reçu{{ $json.categorie === 'À qualifier' ? '' : ' (' + $json.categorie.toLowerCase() + ')' }} et nous vous rappelons sous 24 h ouvrées.</p>{{ $json.categorie === 'Fuite ou dégât des eaux' ? '<p>En attendant, coupez l’arrivée d’eau si possible.</p>' : '' }}<p>Plomberie Dumont</p>",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "6e06ed14-5a29-480f-9b43-31e1a9687725",
+      "webhookId": "5813bdbe-54c5-43c4-968e-43c814c95b9d"
+    },
+    {
+      "name": "Signaler l'e-mail raté",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        1460,
+        -180
+      ],
+      "parameters": {
+        "fromEmail": "Plomberie Dumont <bonjour@plomberie-dumont.test>",
+        "toEmail": "alertes@plomberie-dumont.test",
+        "subject": "=⚠️ Demande n°{{ $('Est-ce le premier envoi ?').item.json.id }} : le plombier n'a pas été prévenu",
+        "emailFormat": "html",
+        "html": "=<p>L'e-mail au plombier n'est pas parti pour la demande de <b>{{ $('Est-ce le premier envoi ?').item.json.nom }}</b> ({{ $('Est-ce le premier envoi ?').item.json.email }}).</p><p>La demande est bien dans le tableau, ligne n°{{ $('Est-ce le premier envoi ?').item.json.id }}. Prévenez le plombier à la main.</p>",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "7b7efba5-1dcb-4d36-b1b8-3efdd285c274",
+      "webhookId": "2b54d645-6a3d-4e7e-9832-65e8771d338e"
+    }
+  ],
+  "connections": {
+    "Formulaire de contact": {
+      "main": [
+        [
+          {
+            "node": "Trier la demande",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Trier la demande": {
+      "main": [
+        [
+          {
+            "node": "Enregistrer dans le tableau",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enregistrer dans le tableau": {
+      "main": [
+        [
+          {
+            "node": "Chercher le premier envoi identique",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Chercher le premier envoi identique": {
+      "main": [
+        [
+          {
+            "node": "Est-ce le premier envoi ?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Est-ce le premier envoi ?": {
+      "main": [
+        [
+          {
+            "node": "Prévenir le plombier",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Accuser réception au client",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Noter le doublon (aucun e-mail)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prévenir le plombier": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Signaler l'e-mail raté",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "timezone": "Europe/Paris",
+    "executionOrder": "v1"
+  }
+}

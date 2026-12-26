@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Démo n8n demandes entrantes</title>
-<meta name="description" content="Démo n8n : traitement automatique des demandes de contact d'une petite entreprise (formulaire, tri, tableau, e-mails, relance, alerte).">
+<title>Démo n8n demandes de devis d'un artisan</title>
+<meta name="description" content="Démo n8n : traitement automatique des demandes de devis d'un artisan (formulaire, tri, tableau, e-mails, relance, alerte).">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -47,20 +47,20 @@ ul.checks li b{display:block}
  <div class="wrap hero">
   <div>
    <span class="tag">Démo n8n</span>
-   <h1>Chaque demande de contact traitée, triée et relancée sans y toucher</h1>
-   <p class="lead">Une automatisation typique de PME, construite de bout en bout dans n8n : formulaire, tri, tableau de suivi, e-mails, relance automatique et alerte en cas de panne.</p>
-   <p class="note">Exemple construit sur un cabinet comptable fictif, « Cabinet Dumont ».</p>
+   <h1>Un artisan ne perd plus ses demandes de devis</h1>
+   <p class="lead">Ce qui se passe après le formulaire du site, construit de bout en bout dans n8n : tri, tableau de suivi, e-mails, relance automatique et alerte en cas de panne.</p>
+   <p class="note">Exemple construit sur un plombier fictif, « Plomberie Dumont ». Voir aussi <a href="cabinet.html">l'exemple d'un cabinet comptable</a>.</p>
   </div>
   <figure>
-   <video src="demo-n8n.mp4" poster="1-demandes-entrantes.jpg" controls playsinline preload="metadata" style="width:100%;display:block;border-radius:10px"></video>
-   <figcaption>La démo en 1 min 07, sans le son.</figcaption>
+   <video src="demo-artisan.mp4" poster="artisan-affiche.jpg" controls playsinline preload="metadata" style="width:100%;display:block;border-radius:10px"></video>
+   <figcaption>La démo en 1 min 04, sans le son.</figcaption>
   </figure>
  </div>
 </section>
 
 <section class="band" style="background:var(--card)">
  <div class="wrap">
-  <h2>Ce qui se passe quand un prospect écrit</h2>
+  <h2>Ce qui se passe quand un client demande un devis</h2>
   <div class="steps" id="steps"></div>
  </div>
 </section>
@@ -68,11 +68,11 @@ ul.checks li b{display:block}
 <section class="band">
  <div class="wrap two">
   <figure>
-   <img src="3-email-cabinet.jpg" alt="E-mail reçu par le cabinet : demande prioritaire, catégorie création d'entreprise, avec un lien Marquer comme traitée">
-   <figcaption>L'e-mail reçu par le cabinet. Le lien « Marquer comme traitée » arrête la relance.</figcaption>
+   <img src="artisan-email.jpg" alt="E-mail reçu par le plombier : demande urgente, catégorie fuite, téléphone du client, avec un lien Marquer comme traitée">
+   <figcaption>L'e-mail reçu par le plombier. Le lien « Marquer comme traitée » arrête la relance.</figcaption>
   </figure>
   <figure>
-   <img src="2-relances.jpg" alt="Scénario n8n de relance : déclencheur planifié, demandes non traitées, filtre sur le délai, mise à jour du tableau, e-mail de relance, signalement en cas d'échec">
+   <img src="artisan-relances.jpg" alt="Scénario n8n de relance : déclencheur planifié, demandes non traitées, filtre sur le délai, mise à jour du tableau, e-mail de relance, signalement en cas d'échec">
    <figcaption>Le scénario de relance : il ne relance qu'une fois, et jamais une demande déjà traitée.</figcaption>
   </figure>
  </div>
@@ -89,13 +89,13 @@ ul.checks li b{display:block}
  <div class="wrap two">
   <div>
    <h2>Testé avant d'être montré</h2>
-   <p>Trois fausses demandes envoyées : création de société, paie, contrôle fiscal. Chacune a été classée dans la bonne catégorie, avec la bonne priorité. Le cabinet et le prospect ont bien reçu leur e-mail.</p>
-   <p>Une demande marquée « traitée » n'a pas été relancée. Les deux autres l'ont été une seule fois. Une panne provoquée exprès a bien déclenché l'alerte. Quand l'e-mail au cabinet échoue, le prospect reçoit quand même sa confirmation.</p>
+   <p>Sept fausses demandes envoyées : fuite, canalisation bouchée, chauffe-eau, salle de bain, entretien, dégât des eaux et une demande vague. Chacune a reçu la bonne catégorie et la bonne priorité. Le plombier et le client ont bien reçu leur e-mail.</p>
+   <p>Une demande envoyée deux fois a été bloquée. Une demande marquée « traitée » n'a pas été relancée, les autres l'ont été une seule fois. Deux pannes provoquées exprès ont bien déclenché une alerte. Quand l'e-mail au plombier échoue, le client reçoit quand même sa confirmation.</p>
   </div>
   <div>
    <h2>Ce que je livre</h2>
    <p>Les scénarios n8n à importer, avec des étapes nommées en clair, et la liste des réglages à adapter (adresses, délai de relance, règles de tri). Si n8n ne suffit pas, un petit script peut compléter le scénario. Il est testé et expliqué avant la livraison.</p>
-   <p><b>Mouhamad Ndiaye</b><br><a href="mailto:mouhamadoultaha@gmail.com">mouhamadoultaha@gmail.com</a></p><p class="note"><a href="https://github.com/mndiaye33/demo-n8n/tree/main/scenarios">Télécharger les scénarios n8n</a> (à importer dans n8n)</p>
+   <p><b>Mouhamad Ndiaye</b><br><a href="mailto:mouhamadoultaha@gmail.com">mouhamadoultaha@gmail.com</a></p><p class="note"><a href="https://github.com/mndiaye33/demo-n8n/tree/main/scenarios-artisan">Télécharger les scénarios n8n</a> (à importer dans n8n)</p>
   </div>
  </div>
 </section>
@@ -103,18 +103,18 @@ ul.checks li b{display:block}
 <script>
 {
  const steps=[
-  ["Le formulaire","Le prospect décrit son besoin sur le site. Un message de confirmation s'affiche aussitôt."],
-  ["Le tri","Chaque demande reçoit une catégorie (création, paie, fiscalité, comptabilité) et une priorité. Les mots-clés peuvent être remplacés par une IA."],
+  ["Le formulaire","Le client décrit son problème sur le site. Un message de confirmation s'affiche aussitôt."],
+  ["Le tri","Chaque demande reçoit une catégorie (fuite, canalisation, chauffe-eau, salle de bain, entretien) et une priorité. Les mots-clés peuvent être remplacés par une IA."],
   ["Le tableau","La demande arrive dans un tableau de suivi qui sert de mini-CRM, avec son statut."],
-  ["Les e-mails","Le cabinet reçoit un résumé (« À rappeler aujourd'hui » si c'est prioritaire), le prospect un accusé de réception."],
-  ["La relance","Sans traitement au bout de 3 jours, le prospect est relancé automatiquement, une seule fois."],
+  ["Les e-mails","Le plombier reçoit un résumé avec le téléphone (« À rappeler tout de suite » si c'est urgent), le client une confirmation."],
+  ["La relance","Sans traitement au bout de 3 jours, le client est relancé automatiquement, une seule fois."],
   ["L'alerte","Si une étape échoue, l'administrateur reçoit un e-mail qui dit laquelle."]
  ];
  document.getElementById('steps').innerHTML=steps.map(([t,d])=>`<div class="step"><b>${t}</b><span>${d}</span></div>`).join('');
  const checks=[
   ["Pas de demande en double","Le même message envoyé deux fois est noté « doublon », et aucun e-mail ne repart."],
   ["Pas de double relance","Le statut de chaque demande est mis à jour à chaque étape."],
-  ["Un clic pour arrêter","Le lien dans l'e-mail du cabinet passe la demande en « traitée »."],
+  ["Un clic pour arrêter","Le lien dans l'e-mail du plombier passe la demande en « traitée »."],
   ["Les pannes se voient","Un scénario dédié envoie une alerte avec l'étape et l'erreur."],
   ["Facile à modifier","Le délai et les règles de tri sont commentés dans le scénario."],
   ["Outils au choix","Le tableau peut devenir Google Sheets, Airtable ou un CRM, et les e-mails passer par Gmail ou Outlook."],

@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Démo n8n demandes entrantes</title>
+<meta name="description" content="Démo n8n : traitement automatique des demandes de contact d'une petite entreprise (formulaire, tri, tableau, e-mails, relance, alerte).">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#dff1f7,#06222e);--ink:light-dark(#06222e,#dff1f7);--soft:light-dark(#4a6873,#9cc0cc);--card:light-dark(#ffffff,#0b3142);--line:light-dark(#b9dbe6,#1a4a5d);--hot:#ff2e7e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2{font-family:"Space Grotesk",system-ui,sans-serif;line-height:1.05;margin:0 0 .4em}
+h1{font-size:clamp(32px,5vw,52px)}
+h2{font-size:clamp(24px,3vw,34px)}
+p{max-width:68ch}
+.lead{font-size:18px;color:var(--soft)}
+img{max-width:100%;display:block;border-radius:10px}
+.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,4vw,56px);align-items:center}
+.hero img{box-shadow:0 18px 50px rgba(6,34,46,.35)}
+.tag{display:inline-block;background:var(--hot);color:#fff;font-weight:600;padding:4px 12px;border-radius:99px;font-size:14px;margin-bottom:14px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin-top:22px}
+.step{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px}
+.step b{display:block;font-family:"Space Grotesk",sans-serif;font-size:19px;margin-bottom:6px}
+.step span{color:var(--soft);font-size:15px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:start}
+figure{margin:0}
+figcaption{color:var(--soft);font-size:14px;margin-top:8px}
+.dark{background:var(--ink);color:var(--bg)}
+.dark .lead,.dark li span{color:light-dark(#9cc0cc,#4a6873)}
+ul.checks{list-style:none;padding:0;margin:18px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px 32px}
+ul.checks li{padding-left:26px;position:relative}
+ul.checks li::before{content:"";position:absolute;left:0;top:.45em;width:12px;height:12px;border-radius:3px;background:var(--hot)}
+ul.checks li b{display:block}
+.note{font-size:14px;color:var(--soft)}
+@media(max-width:760px){.hero,.two{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+
+<section class="band">
+ <div class="wrap hero">
+  <div>
+   <span class="tag">Démo n8n</span>
+   <h1>Chaque demande de contact traitée, triée et relancée sans y toucher</h1>
+   <p class="lead">Une automatisation typique de PME, construite de bout en bout dans n8n : formulaire, tri, tableau de suivi, e-mails, relance automatique et alerte en cas de panne.</p>
+   <p class="note">Exemple construit sur un cabinet comptable fictif, « Cabinet Dumont ». Voir aussi <a href="./">l'exemple d'un plombier</a>.</p>
+  </div>
+  <figure>
+   <video src="demo-n8n.mp4" poster="1-demandes-entrantes.jpg" controls playsinline preload="metadata" style="width:100%;display:block;border-radius:10px"></video>
+   <figcaption>La démo en 1 min 07, sans le son.</figcaption>
+  </figure>
+ </div>
+</section>
+
+<section class="band" style="background:var(--card)">
+ <div class="wrap">
+  <h2>Ce qui se passe quand un prospect écrit</h2>
+  <div class="steps" id="steps"></div>
+ </div>
+</section>
+
+<section class="band">
+ <div class="wrap two">
+  <figure>
+   <img src="3-email-cabinet.jpg" alt="E-mail reçu par le cabinet : demande prioritaire, catégorie création d'entreprise, avec un lien Marquer comme traitée">
+   <figcaption>L'e-mail reçu par le cabinet. Le lien « Marquer comme traitée » arrête la relance.</figcaption>
+  </figure>
+  <figure>
+   <img src="2-relances.jpg" alt="Scénario n8n de relance : déclencheur planifié, demandes non traitées, filtre sur le délai, mise à jour du tableau, e-mail de relance, signalement en cas d'échec">
+   <figcaption>Le scénario de relance : il ne relance qu'une fois, et jamais une demande déjà traitée.</figcaption>
+  </figure>
+ </div>
+</section>
+
+<section class="band dark">
+ <div class="wrap">
+  <h2>Pensé pour tourner chez un client</h2>
+  <ul class="checks" id="checks"></ul>
+ </div>
+</section>
+
+<section class="band">
+ <div class="wrap two">
+  <div>
+   <h2>Testé avant d'être montré</h2>
+   <p>Trois fausses demandes envoyées : création de société, paie, contrôle fiscal. Chacune a été classée dans la bonne catégorie, avec la bonne priorité. Le cabinet et le prospect ont bien reçu leur e-mail.</p>
+   <p>Une demande marquée « traitée » n'a pas été relancée. Les deux autres l'ont été une seule fois. Une panne provoquée exprès a bien déclenché l'alerte. Quand l'e-mail au cabinet échoue, le prospect reçoit quand même sa confirmation.</p>
+  </div>
+  <div>
+   <h2>Ce que je livre</h2>
+   <p>Les scénarios n8n à importer, avec des étapes nommées en clair, et la liste des réglages à adapter (adresses, délai de relance, règles de tri). Si n8n ne suffit pas, un petit script peut compléter le scénario. Il est testé et expliqué avant la livraison.</p>
+   <p><b>Mouhamad Ndiaye</b><br><a href="mailto:mouhamadoultaha@gmail.com">mouhamadoultaha@gmail.com</a></p><p class="note"><a href="https://github.com/mndiaye33/demo-n8n/tree/main/scenarios">Télécharger les scénarios n8n</a> (à importer dans n8n)</p>
+  </div>
+ </div>
+</section>
+
+<script>
+{
+ const steps=[
+  ["Le formulaire","Le prospect décrit son besoin sur le site. Un message de confirmation s'affiche aussitôt."],
+  ["Le tri","Chaque demande reçoit une catégorie (création, paie, fiscalité, comptabilité) et une priorité. Les mots-clés peuvent être remplacés par une IA."],
+  ["Le tableau","La demande arrive dans un tableau de suivi qui sert de mini-CRM, avec son statut."],
+  ["Les e-mails","Le cabinet reçoit un résumé (« À rappeler aujourd'hui » si c'est prioritaire), le prospect un accusé de réception."],
+  ["La relance","Sans traitement au bout de 3 jours, le prospect est relancé automatiquement, une seule fois."],
+  ["L'alerte","Si une étape échoue, l'administrateur reçoit un e-mail qui dit laquelle."]
+ ];
+ document.getElementById('steps').innerHTML=steps.map(([t,d])=>`<div class="step"><b>${t}</b><span>${d}</span></div>`).join('');
+ const checks=[
+  ["Pas de demande en double","Le même message envoyé deux fois est noté « doublon », et aucun e-mail ne repart."],
+  ["Pas de double relance","Le statut de chaque demande est mis à jour à chaque étape."],
+  ["Un clic pour arrêter","Le lien dans l'e-mail du cabinet passe la demande en « traitée »."],
+  ["Les pannes se voient","Un scénario dédié envoie une alerte avec l'étape et l'erreur."],
+  ["Facile à modifier","Le délai et les règles de tri sont commentés dans le scénario."],
+  ["Outils au choix","Le tableau peut devenir Google Sheets, Airtable ou un CRM, et les e-mails passer par Gmail ou Outlook."],
+  ["Données maîtrisées","n8n peut tourner sur un serveur du client, en Europe."]
+ ];
+ document.getElementById('checks').innerHTML=checks.map(([t,d])=>`<li><b>${t}</b><span>${d}</span></li>`).join('');
+}
+</script>
+</body>
+</html>

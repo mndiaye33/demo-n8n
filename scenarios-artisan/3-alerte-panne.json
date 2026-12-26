@@ -1,0 +1,54 @@
+{
+  "name": "Plombier · 3 Alerte si un scénario plante",
+  "nodes": [
+    {
+      "name": "Quand un scénario plante",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {},
+      "id": "ac9702bd-b3a0-4487-9281-917b45b2cbf6"
+    },
+    {
+      "name": "Prévenir l'administrateur",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        260,
+        0
+      ],
+      "parameters": {
+        "fromEmail": "Plomberie Dumont <bonjour@plomberie-dumont.test>",
+        "toEmail": "alertes@plomberie-dumont.test",
+        "subject": "=⚠️ Échec du scénario « {{ $json.workflow.name }} »",
+        "emailFormat": "html",
+        "html": "=<p>Le scénario <b>{{ $json.workflow.name }}</b> a échoué à l'étape <b>{{ $json.execution.lastNodeExecuted }}</b>.</p><p>Erreur : {{ $json.execution.error.message }}</p><p>À faire : ouvrir l'exécution n°{{ $json.execution.id }} dans n8n, voir quelle demande est concernée, et la reprendre à la main.</p>",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "5966726d-30a3-4ba0-aa7e-722d92f8fd07",
+      "webhookId": "382e704b-860a-4c2e-b5cd-9b08372f1f8c"
+    }
+  ],
+  "connections": {
+    "Quand un scénario plante": {
+      "main": [
+        [
+          {
+            "node": "Prévenir l'administrateur",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "timezone": "Europe/Paris",
+    "executionOrder": "v1"
+  }
+}

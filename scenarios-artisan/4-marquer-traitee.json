@@ -1,0 +1,124 @@
+{
+  "name": "Plombier · 4 Marquer une demande comme traitée",
+  "nodes": [
+    {
+      "name": "Clic sur le lien de l'e-mail",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "httpMethod": "GET",
+        "path": "devis-traite",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "2721004f-aad9-4186-aa33-c9863443ac91",
+      "webhookId": "759daa63-725f-41c0-9106-b9136d4fa8bd"
+    },
+    {
+      "name": "Passer en « traité »",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "fQPaIX2VmDAvHLqT",
+          "cachedResultName": "Devis"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "id",
+              "condition": "eq",
+              "keyValue": "={{ $json.query.id }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "statut": "traité"
+          },
+          "schema": [
+            {
+              "id": "statut",
+              "displayName": "statut",
+              "type": "string",
+              "display": true,
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "required": false
+            }
+          ],
+          "matchingColumns": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "66583bba-a992-4bb7-ae9c-e3ddf059829a"
+    },
+    {
+      "name": "Confirmer",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        480,
+        0
+      ],
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "<html><body style='font-family:sans-serif;padding:40px'><h2>✅ Demande marquée comme traitée</h2><p>Aucune relance ne partira.</p></body></html>",
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "text/html; charset=utf-8"
+              }
+            ]
+          }
+        }
+      },
+      "id": "4cc9a498-e307-4156-9e9c-3f7675e6f818"
+    }
+  ],
+  "connections": {
+    "Clic sur le lien de l'e-mail": {
+      "main": [
+        [
+          {
+            "node": "Passer en « traité »",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Passer en « traité »": {
+      "main": [
+        [
+          {
+            "node": "Confirmer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "timezone": "Europe/Paris",
+    "executionOrder": "v1"
+  }
+}
